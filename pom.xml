@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>in.cybrixlabs</groupId>
   <artifactId>cybrixguard</artifactId>
-  <version>1.3.0</version>
+  <version>1.4.0</version>
   <name>CybrixGuard</name>
 
   <properties>
@@ -23,7 +23,7 @@
   </dependencies>
 
   <build>
-    <finalName>CybrixGuard-${project.version}</finalName>
+    <finalName>CybrixGuard</finalName>
     <resources><resource><directory>src/main/resources</directory><filtering>true</filtering></resource></resources>
     <plugins>
       <plugin>

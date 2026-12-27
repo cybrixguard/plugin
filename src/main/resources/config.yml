@@ -9,3 +9,6 @@ kick-message: "&cVPNs and proxies are not allowed on this server."
 timeout-seconds: 8
 
 api-url: "https://guard.cybrixlabs.in"
+
+# Get new versions from GitHub at every start. Only files signed by CybrixGuard are used
+auto-update: true

@@ -11,11 +11,11 @@ import net.md_5.bungee.event.EventHandler;
 
 /** BungeeCord, Waterfall and other forks. */
 public final class BungeePlugin extends Plugin implements Listener {
-    private Guard guard;
+    private Core guard;
 
     @Override
     public void onEnable() {
-        guard = new Guard(getDataFolder(), getLogger()::info, getLogger()::warning);
+        guard = Loader.start(getDataFolder(), getLogger()::info, getLogger()::warning);
         getProxy().getPluginManager().registerListener(this, this);
         getProxy().getPluginManager().registerCommand(this, new Command("cybrixguard", "cybrixguard.admin", "cguard") {
             @Override

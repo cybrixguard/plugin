@@ -10,11 +10,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Bukkit, Spigot, Paper, Purpur, Folia, Canvas and other forks. */
 public final class BukkitPlugin extends JavaPlugin {
-    private Guard guard;
+    private Core guard;
 
     @Override
     public void onEnable() {
-        guard = new Guard(getDataFolder(), getLogger()::info, getLogger()::warning);
+        guard = Loader.start(getDataFolder(), getLogger()::info, getLogger()::warning);
         getServer().getPluginManager().registerEvents(new LoginListener(guard), this);
     }
 
@@ -26,9 +26,9 @@ public final class BukkitPlugin extends JavaPlugin {
     }
 
     static final class LoginListener implements Listener {
-        private final Guard guard;
+        private final Core guard;
 
-        LoginListener(Guard guard) {
+        LoginListener(Core guard) {
             this.guard = guard;
         }
 

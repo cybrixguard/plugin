@@ -22,7 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Everything the platforms share. Java 8 and the JDK only, so it runs unchanged on every server. */
-public final class Guard {
+public final class Guard implements Core {
     private static final long CLEAN_MS = 10 * 60_000L;
     private static final long FLAGGED_MS = 60_000L; // short, so whitelisting a player works within a minute
     private static final int CACHE_MAX = 20_000;
@@ -128,6 +128,7 @@ public final class Guard {
     }
 
     /** Kick message, or null to let the player in, also when there is no answer. Waits for the network: never call it on a main or netty thread. */
+    @Override
     public String check(InetAddress address, String player, UUID uuid) {
         if (address == null || address.isLoopbackAddress() || address.isSiteLocalAddress()
             || address.isLinkLocalAddress() || address.isAnyLocalAddress() || get("api-key", "").isEmpty()) return null;
@@ -218,6 +219,7 @@ public final class Guard {
     }
 
     /** Runs /cybrixguard and returns the reply. May wait for the network, like check(). */
+    @Override
     public String command(String[] args) {
         if (args.length == 1 && args[0].equalsIgnoreCase("reload"))
             return reload() ? "CybrixGuard config reloaded." : "CybrixGuard config reloaded, but this server is not linked. Nobody is being checked.";

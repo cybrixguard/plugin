@@ -20,7 +20,7 @@ public final class VelocityPlugin {
     private final ProxyServer server;
     private final Logger logger;
     private final Path folder;
-    private Guard guard;
+    private Core guard;
 
     @Inject
     public VelocityPlugin(ProxyServer server, Logger logger, @DataDirectory Path folder) {
@@ -31,7 +31,7 @@ public final class VelocityPlugin {
 
     @Subscribe
     public void onStart(ProxyInitializeEvent event) {
-        guard = new Guard(folder.toFile(), logger::info, logger::warn);
+        guard = Loader.start(folder.toFile(), logger::info, logger::warn);
         CommandManager commands = server.getCommandManager();
         commands.register(commands.metaBuilder("cybrixguard").aliases("cguard").build(), new SimpleCommand() {
             @Override
