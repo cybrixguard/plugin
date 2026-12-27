@@ -1,5 +1,5 @@
 # Leave this empty and run /cybrixguard link <code>, which fills it in for you.
-# Get the code at https://guard.cybrixlabs.in/dashboard/keys
+# Get the code at https://guard.cybrixlabs.in/dashboard/minecraft
 api-key: ""
 
 # What a blocked player sees. Colours use &, a new line is \n

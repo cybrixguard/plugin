@@ -88,7 +88,7 @@ public final class Guard {
         cache.clear();
         pausedUntil = 0;
         if (get("api-key", "").isEmpty()) {
-            warn.accept("This server is not linked yet, so nobody is being checked. Get a code at " + url() + "/dashboard/keys and run /cybrixguard link <code>");
+            warn.accept("This server is not linked yet, so nobody is being checked. Get a code at " + url() + "/dashboard/minecraft and run /cybrixguard link <code>");
             return false;
         }
         if (get("api-url", "").startsWith("http://")) warn.accept("api-url is not https, so your API key is sent unencrypted");
@@ -229,7 +229,7 @@ public final class Guard {
 
     /** Swaps the one-time code from the website for an API key and saves that in config.yml. */
     private String link(String code) {
-        if (!code.matches("[A-Za-z0-9-]{8,12}")) return "That is not a link code. Get one at " + url() + "/dashboard/keys";
+        if (!code.matches("[A-Za-z0-9-]{8,12}")) return "That is not a link code. Get one at " + url() + "/dashboard/minecraft";
         HttpURLConnection http = null;
         String key;
         try {
@@ -239,7 +239,7 @@ public final class Guard {
             http.setRequestProperty("Content-Type", "application/json");
             http.getOutputStream().write(("{\"code\":\"" + code + "\"}").getBytes(StandardCharsets.UTF_8));
             int status = http.getResponseCode();
-            if (status == 404) return "That code is wrong or has expired. Get a new one at " + url() + "/dashboard/keys";
+            if (status == 404) return "That code is wrong or has expired. Get a new one at " + url() + "/dashboard/minecraft";
             if (status == 429) return "Too many attempts. Wait ten minutes.";
             Matcher m = KEY.matcher(status == 200 ? read(http.getInputStream()) : "");
             if (!m.find()) return "CybrixGuard answered with HTTP " + status + ". Check api-url in config.yml.";

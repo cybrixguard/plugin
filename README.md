@@ -13,7 +13,7 @@ Your server software may need a newer Java than this. The plugin works with whic
 ## Install
 
 1. Put `CybrixGuard-1.1.0.jar` in the `plugins` folder and restart the server.
-2. Open <https://guard.cybrixlabs.in/dashboard/keys>, name your server and choose **Get link code**.
+2. Open <https://guard.cybrixlabs.in/dashboard/minecraft>, name your server and choose **Get link code**.
 3. Run the command it shows, in game or in the console: `/cybrixguard link ABCD-2345`
 
 That is all. The code works once, for 15 minutes, and saves an API key in `config.yml` for you. Until a server is linked, nobody is checked and the console says so.
