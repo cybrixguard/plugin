@@ -28,6 +28,9 @@ public final class Guard {
     private static final int CACHE_MAX = 20_000;
     /** Players reported per address while its verdict is remembered. A crowd of bots on one address must not eat the quota. */
     private static final int PLAYERS_MAX = 3;
+    /** More on a flagged address: someone behind it may be whitelisted by name, and only a request can tell. */
+    private static final int FLAGGED_PLAYERS_MAX = 10;
+    private static final Pattern BY_NAME = Pattern.compile("\"player\"\\s*:\\s*\"whitelisted\"");
     private static final Pattern FLAGGED = Pattern.compile("\"flagged\"\\s*:\\s*(true|false)");
     private static final Pattern SCORE = Pattern.compile("\"score\"\\s*:\\s*(\\d{1,3})");
     private static final Pattern KEY = Pattern.compile("\"key\"\\s*:\\s*\"(cg_[\\w-]{20,100})\"");
@@ -49,12 +52,15 @@ public final class Guard {
     private static final class Verdict {
         final boolean flagged;
         final int score;
+        /** The player is whitelisted by name, so this says nothing about others on the same address. */
+        final boolean byName;
         final long until;
         final Set<UUID> players = ConcurrentHashMap.newKeySet();
 
-        Verdict(boolean flagged, int score) {
+        Verdict(boolean flagged, int score, boolean byName) {
             this.flagged = flagged;
             this.score = score;
+            this.byName = byName;
             this.until = System.currentTimeMillis() + (flagged ? FLAGGED_MS : CLEAN_MS);
         }
     }
@@ -126,18 +132,25 @@ public final class Guard {
         if (address == null || address.isLoopbackAddress() || address.isSiteLocalAddress()
             || address.isLinkLocalAddress() || address.isAnyLocalAddress() || get("api-key", "").isEmpty()) return null;
         String ip = address.getHostAddress();
-        Verdict v = cache.get(ip);
         long now = System.currentTimeMillis();
+        String own = ip + ' ' + uuid;
+        Verdict mine = cache.get(own);
+        if (mine != null && mine.until >= now) return null; // whitelisted by name
+        Verdict v = cache.get(ip);
         boolean known = v != null && v.until >= now;
         boolean paused = now < pausedUntil;
         if (!known && paused) return null;
         // A new player on a known address is worth another request, so that the website lists them too.
-        if (!known || !paused && uuid != null && v.players.size() < PLAYERS_MAX && !v.players.contains(uuid)) try {
+        if (!known || !paused && uuid != null && v.players.size() < (v.flagged ? FLAGGED_PLAYERS_MAX : PLAYERS_MAX) && !v.players.contains(uuid)) try {
             Verdict next = ask(ip, player, uuid);
-            if (known) next.players.addAll(v.players);
-            if (uuid != null) next.players.add(uuid);
             // ponytail: drops the whole cache when full; evict oldest first if a server ever sees 20k addresses in 10 minutes.
             if (cache.size() >= CACHE_MAX) cache.clear();
+            if (next.byName) {
+                cache.put(own, next);
+                return null;
+            }
+            if (known) next.players.addAll(v.players);
+            if (uuid != null) next.players.add(uuid);
             cache.put(ip, next);
             v = next;
         } catch (Unavailable e) {
@@ -178,7 +191,7 @@ public final class Guard {
             http.setRequestProperty("Authorization", "Bearer " + get("api-key", ""));
 
             int status = http.getResponseCode();
-            if (status == 400) return new Verdict(false, 0); // not a public address
+            if (status == 400) return new Verdict(false, 0, false); // not a public address
             if (status == 401) throw new Unavailable("CybrixGuard did not accept the API key", 60_000L);
             if (status == 429) throw new Unavailable("Daily CybrixGuard quota used up", 60_000L);
             if (status != 200) throw new Unavailable("CybrixGuard answered with HTTP " + status, 10_000L);
@@ -188,7 +201,7 @@ public final class Guard {
             Matcher score = SCORE.matcher(body);
             // An error page also answers 200. Only a real verdict counts.
             if (!flagged.find() || !score.find()) throw new Unavailable("Unexpected answer, check api-url", 10_000L);
-            return new Verdict(flagged.group(1).equals("true"), Integer.parseInt(score.group(1)));
+            return new Verdict(flagged.group(1).equals("true"), Integer.parseInt(score.group(1)), BY_NAME.matcher(body).find());
         } catch (IOException | RuntimeException e) {
             throw new Unavailable("CybrixGuard not reachable (" + e + ")", 15_000L);
         } finally {

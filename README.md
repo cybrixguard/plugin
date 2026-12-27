@@ -12,7 +12,7 @@ Your server software may need a newer Java than this. The plugin works with whic
 
 ## Install
 
-1. Put `CybrixGuard-1.2.0.jar` in the `plugins` folder and restart the server.
+1. Put `CybrixGuard-1.3.0.jar` in the `plugins` folder and restart the server.
 2. Open <https://guard.cybrixlabs.in/dashboard/minecraft>, name your server and choose **Get link code**.
 3. Run the command it shows, in game or in the console: `/cybrixguard link ABCD-2345`
 
@@ -48,7 +48,8 @@ For each player who joins: their IP address, username and UUID. You see them on 
 ## Good to know
 
 - On Velocity and BungeeCord the check runs after Mojang has confirmed the account, so the names on your Players page are real. In offline mode anyone can use any name.
-- At most three players per IP address are reported in ten minutes, so a crowd of bots cannot use up your quota. Everyone is still checked.
+- You can whitelist players by username in the dashboard. They pass from any IP address, and others on the same address are still checked. Only use this in online mode.
+- At most three players per IP address are reported in ten minutes, or ten per minute when it is flagged, so a crowd of bots cannot use up your quota. Everyone is still checked.
 - Clean results are remembered for 10 minutes and flagged ones for 1 minute, so repeat joins cost no quota. After you whitelist a player in the dashboard, they can join within a minute.
 - When CybrixGuard cannot be reached or your daily quota is used up, players are let in unchecked. The plugin tries again within a minute.
 - Private and local addresses are never checked.
