@@ -1,0 +1,16 @@
+name: CybrixGuard
+version: '${project.version}'
+main: in.cybrixlabs.guard.BukkitPlugin
+api-version: '1.13'
+folia-supported: true
+description: Keeps VPNs, proxies and known abusers off your server
+website: https://guard.cybrixlabs.in
+commands:
+  cybrixguard:
+    description: Link this server, check an IP address or reload the config
+    usage: /cybrixguard <link|check|reload>
+    aliases: [cguard]
+    permission: cybrixguard.admin
+permissions:
+  cybrixguard.admin:
+    default: op

@@ -1,0 +1,4 @@
+name: CybrixGuard
+version: '${project.version}'
+main: in.cybrixlabs.guard.BungeePlugin
+author: CybrixLabs

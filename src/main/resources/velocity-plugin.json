@@ -1,0 +1,9 @@
+{
+  "id": "cybrixguard",
+  "name": "CybrixGuard",
+  "version": "${project.version}",
+  "description": "Keeps VPNs, proxies and known abusers off your server",
+  "url": "https://guard.cybrixlabs.in",
+  "authors": ["CybrixLabs"],
+  "main": "in.cybrixlabs.guard.VelocityPlugin"
+}
