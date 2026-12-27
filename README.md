@@ -1,4 +1,4 @@
-# CybrixGuard plugin
+# [CybrixGuard plugin](https://guard.cybrixlabs.in/)
 
 Checks every player's IP address with CybrixGuard before they join, and turns away VPNs, proxies and known abusers. One jar runs on every platform below.
 
