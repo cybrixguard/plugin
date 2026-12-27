@@ -12,7 +12,7 @@ Your server software may need a newer Java than this. The plugin works with whic
 
 ## Install
 
-1. Put `CybrixGuard-1.1.0.jar` in the `plugins` folder and restart the server.
+1. Put `CybrixGuard-1.2.0.jar` in the `plugins` folder and restart the server.
 2. Open <https://guard.cybrixlabs.in/dashboard/minecraft>, name your server and choose **Get link code**.
 3. Run the command it shows, in game or in the console: `/cybrixguard link ABCD-2345`
 
@@ -36,8 +36,6 @@ All of them need the `cybrixguard.admin` permission, which operators have by def
 |---|---|---|
 | `api-key` | empty | Filled in by `/cybrixguard link`. You can also paste a key yourself |
 | `kick-message` | see file | What a blocked player sees. Colours use `&`, a new line is `\n` |
-| `when-unavailable` | `allow` | `allow` or `deny` players when CybrixGuard cannot answer |
-| `unavailable-message` | see file | What players see when that is `deny` |
 | `timeout-seconds` | `8` | Longest wait for an answer, 1 to 20 |
 | `api-url` | `https://guard.cybrixlabs.in` | Change only if you host CybrixGuard yourself |
 
@@ -52,6 +50,7 @@ For each player who joins: their IP address, username and UUID. You see them on 
 - On Velocity and BungeeCord the check runs after Mojang has confirmed the account, so the names on your Players page are real. In offline mode anyone can use any name.
 - At most three players per IP address are reported in ten minutes, so a crowd of bots cannot use up your quota. Everyone is still checked.
 - Clean results are remembered for 10 minutes and flagged ones for 1 minute, so repeat joins cost no quota. After you whitelist a player in the dashboard, they can join within a minute.
+- When CybrixGuard cannot be reached or your daily quota is used up, players are let in unchecked. The plugin tries again within a minute.
 - Private and local addresses are never checked.
 - "PKIX path building failed" in the console means your Java is too old to trust the site's certificate. Update it; Java 8 needs at least 8u141.
 

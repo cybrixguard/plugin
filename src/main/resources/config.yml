@@ -5,11 +5,7 @@ api-key: ""
 # What a blocked player sees. Colours use &, a new line is \n
 kick-message: "&cVPNs and proxies are not allowed on this server."
 
-# When CybrixGuard cannot answer: allow or deny
-when-unavailable: allow
-unavailable-message: "&cYour connection could not be checked. Please try again in a minute."
-
-# Longest wait for an answer, 1 to 20 seconds
+# Longest wait for an answer, 1 to 20 seconds. Without one, players are let in
 timeout-seconds: 8
 
 api-url: "https://guard.cybrixlabs.in"

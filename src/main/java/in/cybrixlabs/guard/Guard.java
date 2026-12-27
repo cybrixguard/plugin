@@ -121,7 +121,7 @@ public final class Guard {
         return get(key, fallback).replace("\\n", "\n").replaceAll("&([0-9a-fk-orA-FK-OR])", "\u00a7$1");
     }
 
-    /** Kick message, or null to let the player in. Waits for the network: never call it on a main or netty thread. */
+    /** Kick message, or null to let the player in, also when there is no answer. Waits for the network: never call it on a main or netty thread. */
     public String check(InetAddress address, String player, UUID uuid) {
         if (address == null || address.isLoopbackAddress() || address.isSiteLocalAddress()
             || address.isLinkLocalAddress() || address.isAnyLocalAddress() || get("api-key", "").isEmpty()) return null;
@@ -130,7 +130,7 @@ public final class Guard {
         long now = System.currentTimeMillis();
         boolean known = v != null && v.until >= now;
         boolean paused = now < pausedUntil;
-        if (!known && paused) return unavailable();
+        if (!known && paused) return null;
         // A new player on a known address is worth another request, so that the website lists them too.
         if (!known || !paused && uuid != null && v.players.size() < PLAYERS_MAX && !v.players.contains(uuid)) try {
             Verdict next = ask(ip, player, uuid);
@@ -142,18 +142,12 @@ public final class Guard {
             v = next;
         } catch (Unavailable e) {
             pausedUntil = System.currentTimeMillis() + e.pauseMs;
-            warn.accept(e.getMessage() + ". Next try in " + e.pauseMs / 1000 + " s, until then players are "
-                + (unavailable() == null ? "let in unchecked" : "refused"));
-            if (!known) return unavailable();
+            warn.accept(e.getMessage() + ". Next try in " + e.pauseMs / 1000 + " s, until then players are let in unchecked");
+            if (!known) return null;
         }
         if (!v.flagged) return null;
         info.accept("Blocked " + (player == null ? "a player" : player.replaceAll("[^\\w.*-]", "?")) + " (" + ip + "), score " + v.score);
         return message("kick-message", "&cVPNs and proxies are not allowed on this server.");
-    }
-
-    private String unavailable() {
-        return get("when-unavailable", "allow").equalsIgnoreCase("deny")
-            ? message("unavailable-message", "&cYour connection could not be checked. Please try again in a minute.") : null;
     }
 
     private String url() {
@@ -186,7 +180,7 @@ public final class Guard {
             int status = http.getResponseCode();
             if (status == 400) return new Verdict(false, 0); // not a public address
             if (status == 401) throw new Unavailable("CybrixGuard did not accept the API key", 60_000L);
-            if (status == 429) throw new Unavailable("Daily CybrixGuard quota used up", 5 * 60_000L);
+            if (status == 429) throw new Unavailable("Daily CybrixGuard quota used up", 60_000L);
             if (status != 200) throw new Unavailable("CybrixGuard answered with HTTP " + status, 10_000L);
 
             String body = read(http.getInputStream());
