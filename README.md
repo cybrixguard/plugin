@@ -63,4 +63,4 @@ Needs JDK 11 or later and Maven:
 mvn package
 ```
 
-The jar appears in `target/`. The build also runs the tests.
+The jar appears in `target/`.
