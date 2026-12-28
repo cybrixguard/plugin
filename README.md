@@ -1,3 +1,5 @@
+<img width="2090" height="480" alt="logo-full" src="https://github.com/user-attachments/assets/2c6f06b4-fe69-40db-bc84-25f1ea463ab9" />
+
 # CybrixGuard plugin
 
 Checks every player's IP address with CybrixGuard before they join, and turns away VPNs, proxies and known abusers. One jar runs on every platform below.
